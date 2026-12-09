@@ -2142,55 +2142,40 @@ static int p2p_add_topo(struct p2p_batch *batch, void __user *arg)
 
 	if (copy_from_user(&header, arg, sizeof(header)))
 		return -EFAULT;
-	if (!header.nr_devs) {
-		pr_info("add topo err 1\n");
+	if (!header.nr_devs)
 		return -EINVAL;
-	}
 	if (header.nr_devs > P2P_TOPO_MAX_BDEVS)
 		return -E2BIG;
-	if (!memchr(header.name, '\0', sizeof(header.name))) {
-		pr_info("add topo err 2\n");
+	if (!memchr(header.name, '\0', sizeof(header.name)))
 		return -EINVAL;
-	}
 	if (!strcmp(header.name, "loop")) {
-		if (!header.extra[0]) {
-			pr_info("add topo err 3\n");
+		if (!header.extra[0])
 			return -EINVAL;
-		}
 		if (header.extra[0] > P2P_TOPO_MAX_EXTENTS)
 			return -E2BIG;
 		if (header.extra[1] > 32 ||
 		    check_mul_overflow((size_t)header.extra[0],
 				       sizeof(struct topo_user_extent),
-				       &extent_size)) {
-			pr_info("add topo err 4\n");
+				       &extent_size))
 			return -EINVAL;
-		}
 	}
 	size = sizeof(header) +
 	       header.nr_devs * sizeof(header.bdevs[0]);
-	if (check_add_overflow(size, extent_size, &size)) {
-		pr_info("add topo err 5\n");
+	if (check_add_overflow(size, extent_size, &size))
 		return -EINVAL;
-	}
 
 	cfg = memdup_user(arg, size);
-	if (IS_ERR(cfg)) {
-		pr_info("add topo err 6\n");
+	if (IS_ERR(cfg))
 		return PTR_ERR(cfg);
-	}
 	if (cfg->nr_devs != header.nr_devs ||
 	    memcmp(cfg->name, header.name, sizeof(cfg->name)) ||
 	    cfg->extra[0] != header.extra[0] ||
 	    cfg->extra[1] != header.extra[1]) {
 		kfree(cfg);
-		pr_info("add topo err 7\n");
 		return -EINVAL;
 	}
 
 	err = topo_add(cfg, &batch->shared_topos);
-	if (err)
-		pr_info("add topo err 8\n");
 	kfree(cfg);
 	return err;
 }
